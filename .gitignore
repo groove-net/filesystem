@@ -1,5 +1,3 @@
 bin/
 build/
 lib/
-# fetched from strtoolkit via excalibur
-include/strtoolkit.h
