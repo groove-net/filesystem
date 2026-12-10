@@ -15,6 +15,8 @@ LIB_DIR := lib
 NAME := filesystem
 TARGET := $(LIB_DIR)/lib$(NAME).a
 
+.DEFAULT_GOAL := all
+
 # -----------------------------
 # Sources & objects
 # -----------------------------
@@ -29,12 +31,24 @@ $(BUILD_DIR)/%.o: $(SRC_DIR)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
 
+# Objects need fetched headers, so wait on dependency resolution
+$(OBJS): $(LIB_DIR)/.excal.stamp
+
+# -----------------------------
+# Dependency resolution (strtoolkit, via excalibur.txt)
+# -----------------------------
+$(LIB_DIR)/.excal.stamp: excalibur.txt
+	@echo "Checking dependencies..."
+	excalibur install
+	@mkdir -p $(LIB_DIR)
+	@touch $(LIB_DIR)/.excal.stamp
+
 # -----------------------------
 # Static library
 # -----------------------------
-$(TARGET): $(OBJS)
+$(TARGET): $(LIB_DIR)/.excal.stamp $(OBJS)
 	@mkdir -p $(LIB_DIR)
-	$(AR) $(ARFLAGS) $@ $^
+	$(AR) $(ARFLAGS) $@ $(OBJS)
 
 all: $(TARGET)
 
